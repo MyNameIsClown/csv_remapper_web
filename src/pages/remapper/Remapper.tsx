@@ -1,6 +1,6 @@
 import './Remapper.css'
 import { useEffect, useState, type ChangeEvent } from "react";
-import { useLocation, useNavigate, useParams } from "react-router";
+import { useAsyncError, useLocation, useNavigate, useParams } from "react-router";
 import { downloadConfigFile, getFileInfo, getTransformationFile, uploadConfigFile, uploadFile } from "../../utils/fileHandler";
 import {
     Box,
@@ -24,6 +24,8 @@ import { useLoading } from '../../utils/LoadingContext';
 import VisuallyHiddenInput from '../../components/VisuallyHidenInput';
 import { usePopUp } from '../../utils/PopUpContext';
 import { BaseErrorDialog } from '../../components/ErrorDialogs/ErrorDialogs';
+import { Merge } from '@mui/icons-material';
+import MergeModal from './MergeModal/MergeModal';
 
 
 type CsvKeyType = "positive_number" | "negative_number" | "datetime" | "text";
@@ -96,6 +98,7 @@ function Remapper() {
 
     const [rows, setRows] = useState<Row[]>([]);
     const [isToolsOpen, setIsToolsOpen] = useState<boolean>(true);
+    const [isMergeModalOpen, setMergeModalOpen] = useState<boolean>(false);
     const {isLoading, setLoading} = useLoading();
     const {setOpen, setContent} = usePopUp();
     const file_id = params.file_id as string;
@@ -316,7 +319,7 @@ function Remapper() {
         </Box>
     );
 
-    const navItems = ["Cosa 1"];
+    const navItems = [""];
 
     return (
         <Box>
@@ -372,8 +375,9 @@ function Remapper() {
                 ))}
 
                 {rows.length > 0 && (
-                    <Button variant="contained">Merge</Button>
+                    <Button variant="contained" onClick={()=>{setMergeModalOpen(true)}}>Merge</Button>
                 )}
+                <MergeModal is_active={isMergeModalOpen} setActive={setMergeModalOpen}/>
             </Box>
 
             {/* Navbar con Drawer persistente y callback para sincronizar el desplazamiento */}
